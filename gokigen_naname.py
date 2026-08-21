@@ -4,6 +4,23 @@ import matplotlib.lines as mlines
 import matplotlib.patches as patches
 
 
+'''
+Rules:
+   
+Gokigen Naname is played on a rectangular grid in which numbers in circles 
+appear at some of the intersections on the grid.
+
+The object is to draw diagonal lines in each cell of the grid, such that the 
+number in each circle equals the number of lines extending from that circle. 
+Additionally, it is forbidden for the diagonal lines to form an enclosed loop. 
+Unlike many similar puzzles, such as Hashiwokakero, a single network of lines 
+is not required.
+
+https://en.wikipedia.org/wiki/Gokigen_Naname
+    
+'''
+
+
 class Board:
     
     def __init__(self, dims=(5, 5), givens=None):
@@ -13,11 +30,35 @@ class Board:
                       for c in range(dims[1])}
         self.nodes = {(r, c): None for r in range(dims[0] + 1) 
                       for c in range(dims[1] + 1)}
-        
         self.edges = {_: [] for _ in self.nodes.keys()}
         self.empty = set(self.cells.keys())
         self.locked = set()
         
+    def __str__(self):
+        out = []
+        for row in range(2 * self.dims[0] + 1):
+            row_chars = []
+            if row % 2 == 0:
+                for col in range(2 * self.dims[1] + 1):
+                    if col % 2 == 0:
+                        tup = (row // 2, col // 2)
+                        char = ' ' if tup not in self.givens else str(self.givens[tup])
+                        row_chars.append(char)
+                    else:
+                        row_chars.append('-')
+            else:
+                for col in range(2 * self.dims[1] + 1):
+                    if col % 2 == 1:
+                        tup = ((row - 1) // 2, (col - 1) // 2)
+                        char = ' ' if self.cells[tup] is None else self.cells[tup]
+                        row_chars.append(char)
+                    else:
+                        row_chars.append('|')
+            out.append(''.join(row_chars))
+        return '\n'.join(out)
+                
+        
+    __repr__ = __str__
         
     def add_given(self, coords, val):
         self.nodes[coords] = val
@@ -57,25 +98,19 @@ class Board:
         to_check = {rep}
         component = {}
         visited = set()
-        
         while len(to_check) > 0:
-            
             current = to_check.pop()
             new = set(self.edges[current])
             to_check |= new - visited
             component[current] = self.edges[current]
             visited.add(current)
-            
             if len(to_check) == 0:
-                
                 V = len(component.keys())
                 E = sum(len(_) for _ in component.values()) // 2
                 if E >= V:
                     return False
-                
                 if len(pool) == 0:
                     return True
-                
                 rep = pool.pop()
                 to_check = {rep}
                 component = {}
@@ -88,7 +123,6 @@ class Board:
             for node, val in self.givens.items():
                 if node in self.locked:
                     continue
-                
                 current_edges = len(self.edges[node])
                 r, c = node
                 nbrs = {(r - 1, c - 1),
@@ -96,13 +130,11 @@ class Board:
                         (r, c - 1),
                         (r, c)}
                 possible_edges = nbrs & self.empty
-                
                 if current_edges > val or current_edges + len(possible_edges) < val:
                     print(current_edges, val, node)
                     for no, nolist in self.edges.items():
                         print(no, nolist)
                     return False
-                
                 if current_edges == val or current_edges + len(possible_edges) == val:
                     for edge in possible_edges:
                         score = 0
@@ -171,7 +203,6 @@ class Board:
             ax.add_patch(circ)
             
         # slants
-        
         for start, ends in self.edges.items():
             for end in ends:
                 if start > end:
@@ -196,15 +227,11 @@ class GokigenNaname:
         self.solutions = []
 
     def solve(self, max_sols=2):
-
         G = self.board.copy()
-        
         if G.check_givens() is False:
             return
-        
         if G.no_loops() is False:
             return
-
         stack = [G]
         while len(stack) > 0:
             current = stack.pop()
@@ -217,7 +244,6 @@ class GokigenNaname:
                     self.solutions.append(left)
                 else:
                     stack.append(left)
-
             if (
                 (right.check_givens() is True)
                 and (right.no_loops() is True)
@@ -226,9 +252,6 @@ class GokigenNaname:
                     self.solutions.append(right)
                 else:
                     stack.append(right)
-
-
-
             if max_sols > 0 and len(self.solutions) >= max_sols:
                 break
 
