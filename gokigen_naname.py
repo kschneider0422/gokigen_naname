@@ -5,18 +5,17 @@ import matplotlib.patches as patches
 
 
 '''
-Rules:
-   
-Gokigen Naname is played on a rectangular grid in which numbers in circles 
-appear at some of the intersections on the grid.
+Rules
 
-The object is to draw diagonal lines in each cell of the grid, such that the 
-number in each circle equals the number of lines extending from that circle. 
-Additionally, it is forbidden for the diagonal lines to form an enclosed loop. 
-Unlike many similar puzzles, such as Hashiwokakero, a single network of lines 
-is not required.
+Draw one of the two possible diagonals in every cell. All internal corners 
+(where four cells meet) are connected to the outer edge of the grid through 
+some drawn diagonals (in other words, do not draw any closed loop of 
+diagonals). A number on a cell corner indicates how many drawn diagonals should 
+directly touch that corner.
 
-https://en.wikipedia.org/wiki/Gokigen_Naname
+Also called slant.
+
+https://wpcunofficial.miraheze.org/wiki/Slant
     
 '''
 
